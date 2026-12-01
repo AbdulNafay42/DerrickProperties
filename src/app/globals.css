@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+/* ───────── Design tokens: "Light premium editorial" ─────────
+   Semantic roles, not colours. The page is a warm light theme; 3D stages and the footer opt into
+   a dark theme with `.theme-dark`, which simply re-defines these variables for everything inside. */
+@theme {
+  --color-surface: #f7f4ef;     /* page background */
+  --color-surface-2: #efebe3;   /* alternate band */
+  --color-surface-3: #e4dfd5;   /* pressed / selected fills */
+  --color-card: #ffffff;        /* raised cards, light panels */
+  --color-line: #ddd7ca;        /* hairlines */
+  --color-fg: #1a1c1f;          /* text */
+  --color-fg-muted: #5b6068;    /* secondary text (AA on surface and card) */
+  --color-accent: #e0a526;      /* brand gold: fills */
+  --color-accent-text: #86590a; /* brand gold as text on light (AA) */
+  --color-on-accent: #14161a;   /* text on a gold fill */
+  --color-danger: #b42318;
+  --color-steel: #8696a8;
+
+  --font-display: var(--font-serif), "Georgia", serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-soft: 0 1px 2px rgba(26, 28, 31, 0.04), 0 12px 32px -12px rgba(26, 28, 31, 0.18);
+}
+
+.theme-dark {
+  --color-surface: #14161a;
+  --color-surface-2: #1d2024;
+  --color-surface-3: #2b3036;
+  --color-card: #1d2024;
+  --color-line: #343a41;
+  --color-fg: #f2efe9;
+  --color-fg-muted: #a0a7b0;
+  --color-accent-text: #e0a526;
+  --color-danger: #ff8f8f;
+  background-color: var(--color-surface);
+  color: var(--color-fg);
+}
+
+/* dark 3D / diagram stage */
+.stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid #2a2f35;
+  background: radial-gradient(120% 90% at 25% 0%, #262b32 0%, #16181c 58%, #0f1113 100%);
+  box-shadow: var(--shadow-soft);
+}
+
+:root {
+  --header-h: 76px;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 8px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Elegant serif headlines */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+h1 em, h2 em, h3 em, .display-xl em, .display-lg em, .display-md em {
+  font-style: italic;
+  color: var(--color-accent-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* ───────── Type utilities ───────── */
+/* small uppercase tags: readable sans, not tiny monospace */
+.label {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.35;
+}
+
+.display-xl { font-size: clamp(3.1rem, 8.4vw, 7.25rem); }
+.display-lg { font-size: clamp(2.6rem, 5.6vw, 5rem); }
+.display-md { font-size: clamp(2.1rem, 3.8vw, 3.4rem); }
+.numeral { font-family: var(--font-display); font-weight: 400; line-height: 0.95; letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
+
+.container-x {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4.4vw, 64px);
+}
+
+/* retired technical-drawing crop marks (kept as a no-op so old class names are harmless) */
+.crop { position: relative; }
+
+/* light panel sections */
+.on-paper { background: var(--color-card); color: var(--color-fg); }
+
+/* ───────── Motion ───────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-in { opacity: 1; transform: none; }
+
+/* Hero entrance: CSS-only so content is never hidden without JS and LCP text paints immediately */
+@keyframes hero-line { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes hero-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hero-line { animation: hero-line 1s var(--ease-out-expo) both; animation-delay: var(--d, 0ms); }
+.hero-in { animation: hero-in 0.9s var(--ease-out-expo) both; animation-delay: var(--d, 0ms); }
+
+@keyframes panel-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.panel-in { animation: panel-in 0.55s var(--ease-out-expo) both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade-in 0.6s ease both; }
+
+/* 3D viewports must not trap vertical page scroll on touch */
+.canvas-wrap canvas { touch-action: pan-y; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* no-JS: never hide content */
+@media (scripting: none) { .reveal { opacity: 1; transform: none; } }
+
+/* ───────── Range slider (thickness / scrub) ───────── */
+.range { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; cursor: pointer; --pct: 0%; }
+.range::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--color-accent) var(--pct), var(--color-line) var(--pct)); }
+.range::-moz-range-track { height: 3px; border-radius: 2px; background: var(--color-line); }
+.range::-moz-range-progress { height: 3px; border-radius: 2px; background: var(--color-accent); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -11.5px; background: var(--color-card); border: 2px solid var(--color-accent); border-radius: 50%; box-shadow: var(--shadow-soft); transition: transform 0.15s; }
+.range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--color-card); border: 2px solid var(--color-accent); }
+.range:active::-webkit-slider-thumb { transform: scale(1.12); }
+.range:focus-visible { outline: none; }
+.range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-fg); outline-offset: 3px; }
+.range:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-fg); outline-offset: 3px; }
